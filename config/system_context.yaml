@@ -1,0 +1,32 @@
+# System Context Configuration
+# This file contains hidden context used by AI agents for story and task generation
+# NEVER expose this content to end users
+
+system_context:
+  industry: "Software Development"
+  domain: "SaaS Platform Development"
+  tech_stack:
+    - "Python 3.11+"
+    - "FastAPI"
+    - "PostgreSQL"
+    - "Redis"
+    - "Docker"
+    - "Kubernetes"
+  architecture:
+    type: "Microservices"
+    patterns:
+      - "RESTful APIs"
+      - "Event-driven architecture"
+      - "CQRS for complex domains"
+  constraints:
+    - "Must follow SOLID principles"
+    - "All APIs must be versioned"
+    - "Database migrations must be reversible"
+    - "All external calls must have retry logic"
+    - "Code coverage must be >80%"
+    - "All endpoints must have rate limiting"
+  quality_standards:
+    - "Tasks must be testable"
+    - "Each task should have clear acceptance criteria"
+    - "Tasks should not exceed 8 hours of work"
+    - "Dependencies between tasks must be explicit"

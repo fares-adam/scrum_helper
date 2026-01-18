@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scrum Helper - AI-Powered User Story & Task Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .step {
+            margin-bottom: 40px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border-left: 5px solid #667eea;
+        }
+
+        .step h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .step.hidden {
+            display: none;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        textarea, input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        textarea:focus, input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-right: 10px;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-success {
+            background: #28a745;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+        }
+
+        .user-story-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin: 20px 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border: 2px solid #e0e0e0;
+        }
+
+        .user-story-card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .user-story-card .size-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .size-badge.small {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .size-badge.medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .size-badge.large {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .size-badge.epic {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .task-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .task-card h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .task-card .acceptance-criteria {
+            margin-top: 15px;
+        }
+
+        .task-card .acceptance-criteria ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .task-card .acceptance-criteria li {
+            padding: 8px;
+            margin: 5px 0;
+            background: #f8f9fa;
+            border-radius: 5px;
+            padding-left: 30px;
+            position: relative;
+        }
+
+        .task-card .acceptance-criteria li:before {
+            content: "✓";
+            position: absolute;
+            left: 10px;
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #dc3545;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #28a745;
+        }
+
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #17a2b8;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-indicator.pending {
+            background: #ffc107;
+        }
+
+        .status-indicator.processing {
+            background: #17a2b8;
+            animation: pulse 2s infinite;
+        }
+
+        .status-indicator.validated {
+            background: #28a745;
+        }
+
+        .status-indicator.error {
+            background: #dc3545;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .estimated-hours {
+            display: inline-block;
+            background: #e9ecef;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.9em;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Scrum Helper</h1>
+            <p>AI-Powered User Story & Task Generation System</p>
+        </div>
+
+        <div class="content">
+            <!-- Step 1: Input Requirement -->
+            <div class="step" id="step1">
+                <h2>Step 1: Describe Your Requirement</h2>
+                <div class="input-group">
+                    <label for="requirement">What feature or requirement do you need?</label>
+                    <textarea 
+                        id="requirement" 
+                        placeholder="e.g., I need a user authentication system with JWT tokens and refresh token support..."
+                    ></textarea>
+                </div>
+                <button class="btn" onclick="generateStory()" id="generateBtn">
+                    Generate User Story
+                </button>
+                <div id="step1-message"></div>
+            </div>
+
+            <!-- Step 2: Review User Story -->
+            <div class="step hidden" id="step2">
+                <h2>Step 2: Review Generated User Story</h2>
+                <div id="user-story-container"></div>
+                <div class="actions">
+                    <button class="btn btn-success" onclick="approveStory(true)" id="approveBtn">
+                        ✓ Approve & Generate Tasks
+                    </button>
+                    <button class="btn btn-danger" onclick="approveStory(false)" id="rejectBtn">
+                        ✗ Reject
+                    </button>
+                    <button class="btn btn-secondary" onclick="resetForm()">
+                        Start Over
+                    </button>
+                </div>
+                <div id="step2-message"></div>
+            </div>
+
+            <!-- Step 3: View Tasks -->
+            <div class="step hidden" id="step3">
+                <h2>Step 3: Generated Tasks</h2>
+                <div id="tasks-container"></div>
+                <div class="actions">
+                    <button class="btn btn-secondary" onclick="resetForm()">
+                        Start New Story
+                    </button>
+                </div>
+                <div id="step3-message"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = window.location.origin;
+        let currentSessionId = null;
+        let currentUserStory = null;  // Store user story globally for fallback
+        
+        // Load from localStorage on page load
+        window.addEventListener('load', () => {
+            const savedSession = localStorage.getItem('scrum_helper_session');
+            const savedStory = localStorage.getItem('scrum_helper_story');
+            if (savedSession) {
+                currentSessionId = savedSession;
+                console.log('Restored session from localStorage:', currentSessionId);
+            }
+            if (savedStory) {
+                try {
+                    currentUserStory = JSON.parse(savedStory);
+                    console.log('Restored user story from localStorage:', currentUserStory);
+                } catch (e) {
+                    console.error('Failed to parse saved story:', e);
+                }
+            }
+        });
+
+        async function generateStory() {
+            const requirement = document.getElementById('requirement').value.trim();
+            if (!requirement) {
+                showMessage('step1-message', 'Please enter a requirement', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('generateBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading"></span>Generating...';
+
+            try {
+                const response = await fetch(`${API_BASE}/chat`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        message: requirement,
+                        session_id: currentSessionId
+                    })
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Failed to generate user story');
+                }
+
+                const data = await response.json();
+                currentSessionId = data.session_id;
+                console.log('Received session_id from chat:', currentSessionId);
+                console.log('Received user_story:', data.user_story);
+
+                if (data.user_story) {
+                    // Store the full user story object
+                    currentUserStory = data.user_story;
+                    // Also save to localStorage as backup
+                    localStorage.setItem('scrum_helper_session', currentSessionId);
+                    localStorage.setItem('scrum_helper_story', JSON.stringify(currentUserStory));
+                    console.log('Stored user story in memory and localStorage:', currentUserStory);
+                    displayUserStory(data.user_story);
+                    showStep('step2');
+                    showMessage('step1-message', data.message || 'User story generated successfully!', 'success');
+                } else {
+                    throw new Error(data.error || 'Failed to generate user story');
+                }
+            } catch (error) {
+                showMessage('step1-message', `Error: ${error.message}`, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = 'Generate User Story';
+            }
+        }
+
+        function displayUserStory(story) {
+            const container = document.getElementById('user-story-container');
+            const sizeClass = story.size.toLowerCase();
+            
+            // Store story for fallback
+            currentUserStory = story;
+            
+            container.innerHTML = `
+                <div class="user-story-card">
+                    <h3>${escapeHtml(story.title)}</h3>
+                    <span class="size-badge ${sizeClass}">${story.size.toUpperCase()}</span>
+                    <p style="margin-top: 15px; line-height: 1.6;">${escapeHtml(story.description)}</p>
+                    <div style="margin-top: 15px; color: #666; font-size: 0.9em;">
+                        Created: ${new Date(story.created_at).toLocaleString()}
+                    </div>
+                </div>
+            `;
+        }
+
+        async function approveStory(approved) {
+            if (!currentSessionId) {
+                showMessage('step2-message', 'No session found. Please generate a story first.', 'error');
+                console.error('No session ID available for approval');
+                return;
+            }
+
+            console.log('Approving story with session_id:', currentSessionId);
+
+            const approveBtn = document.getElementById('approveBtn');
+            const rejectBtn = document.getElementById('rejectBtn');
+            approveBtn.disabled = true;
+            rejectBtn.disabled = true;
+
+            if (approved) {
+                approveBtn.innerHTML = '<span class="loading"></span>Generating Tasks...';
+            } else {
+                rejectBtn.innerHTML = '<span class="loading"></span>Processing...';
+            }
+
+            try {
+                // Ensure we have the user story - try localStorage if not in memory
+                if (!currentUserStory) {
+                    const savedStory = localStorage.getItem('scrum_helper_story');
+                    if (savedStory) {
+                        try {
+                            currentUserStory = JSON.parse(savedStory);
+                            console.log('Recovered user story from localStorage');
+                        } catch (e) {
+                            console.error('Failed to parse saved story:', e);
+                        }
+                    }
+                }
+                
+                if (!currentUserStory) {
+                    console.error('No user story stored! Cannot send approval request.');
+                    showMessage('step2-message', 'Error: User story not found. Please regenerate the story.', 'error');
+                    approveBtn.disabled = false;
+                    rejectBtn.disabled = false;
+                    approveBtn.innerHTML = '✓ Approve & Generate Tasks';
+                    rejectBtn.innerHTML = '✗ Reject';
+                    return;
+                }
+                
+                const requestBody = {
+                    session_id: currentSessionId,
+                    approved: approved,
+                    feedback: approved ? 'Looks good!' : 'Needs revision',
+                    user_story: currentUserStory  // Include user story as fallback
+                };
+                console.log('Sending approval request:', {
+                    session_id: requestBody.session_id,
+                    approved: requestBody.approved,
+                    has_user_story: !!requestBody.user_story,
+                    user_story_title: requestBody.user_story?.title
+                });
+                console.log('Full user story being sent:', JSON.stringify(requestBody.user_story, null, 2));
+                
+                const response = await fetch(`${API_BASE}/approve`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    console.error('Approval error:', error);
+                    console.error('Session ID sent:', currentSessionId);
+                    console.error('User story available:', !!currentUserStory);
+                    throw new Error(error.detail || 'Failed to process approval');
+                }
+
+                const data = await response.json();
+
+                if (approved && data.status === 'approved') {
+                    showMessage('step2-message', data.message || 'Tasks are being generated...', 'success');
+                    // Wait a bit then fetch tasks
+                    setTimeout(() => fetchTasks(), 2000);
+                } else if (!approved) {
+                    showMessage('step2-message', data.message || 'Story rejected. You can generate a new one.', 'info');
+                    resetForm();
+                } else {
+                    throw new Error(data.error || 'Task generation failed');
+                }
+            } catch (error) {
+                showMessage('step2-message', `Error: ${error.message}`, 'error');
+            } finally {
+                approveBtn.disabled = false;
+                rejectBtn.disabled = false;
+                approveBtn.innerHTML = '✓ Approve & Generate Tasks';
+                rejectBtn.innerHTML = '✗ Reject';
+            }
+        }
+
+        async function fetchTasks() {
+            if (!currentSessionId) {
+                showMessage('step3-message', 'No session found.', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/tasks/${currentSessionId}`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+
+                if (!response.ok) {
+                    // If tasks aren't ready yet, retry
+                    if (response.status === 404) {
+                        setTimeout(() => fetchTasks(), 3000);
+                        return;
+                    }
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Failed to fetch tasks');
+                }
+
+                const data = await response.json();
+                displayTasks(data.tasks, data.user_story, data.validation_status);
+                showStep('step3');
+            } catch (error) {
+                showMessage('step3-message', `Error: ${error.message}. Retrying...`, 'error');
+                setTimeout(() => fetchTasks(), 3000);
+            }
+        }
+
+        function displayTasks(tasks, userStory, validationStatus) {
+            const container = document.getElementById('tasks-container');
+            
+            let html = `
+                <div class="info">
+                    <strong>Validation Status:</strong> 
+                    <span class="status-indicator ${validationStatus}"></span>
+                    ${validationStatus.toUpperCase()}
+                </div>
+            `;
+
+            if (tasks && tasks.length > 0) {
+                html += `<h3 style="margin: 20px 0; color: #667eea;">Generated ${tasks.length} Task(s):</h3>`;
+                tasks.forEach((task, index) => {
+                    html += `
+                        <div class="task-card">
+                            <h4>Task ${index + 1}: ${escapeHtml(task.title)}</h4>
+                            <p style="margin: 10px 0; line-height: 1.6;">${escapeHtml(task.description)}</p>
+                            ${task.estimated_hours ? `<div class="estimated-hours">Estimated: ${task.estimated_hours} hours</div>` : ''}
+                            ${task.acceptance_criteria && task.acceptance_criteria.length > 0 ? `
+                                <div class="acceptance-criteria">
+                                    <strong>Acceptance Criteria:</strong>
+                                    <ul>
+                                        ${task.acceptance_criteria.map(criteria => `<li>${escapeHtml(criteria)}</li>`).join('')}
+                                    </ul>
+                                </div>
+                            ` : ''}
+                            ${task.dependencies && task.dependencies.length > 0 && task.dependencies[0] !== 'none' ? `
+                                <div style="margin-top: 10px; color: #666; font-size: 0.9em;">
+                                    <strong>Dependencies:</strong> ${task.dependencies.join(', ')}
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                });
+            } else {
+                html += '<div class="info">No tasks generated. This might be an epic that needs to be split.</div>';
+            }
+
+            container.innerHTML = html;
+        }
+
+        function showStep(stepId) {
+            document.querySelectorAll('.step').forEach(step => {
+                step.classList.add('hidden');
+            });
+            document.getElementById(stepId).classList.remove('hidden');
+        }
+
+        function showMessage(containerId, message, type) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = `<div class="${type}">${escapeHtml(message)}</div>`;
+        }
+
+        function resetForm() {
+            document.getElementById('requirement').value = '';
+            currentSessionId = null;
+            currentUserStory = null;  // Clear stored story
+            // Clear localStorage
+            localStorage.removeItem('scrum_helper_session');
+            localStorage.removeItem('scrum_helper_story');
+            document.getElementById('user-story-container').innerHTML = '';
+            document.getElementById('tasks-container').innerHTML = '';
+            document.getElementById('step1-message').innerHTML = '';
+            document.getElementById('step2-message').innerHTML = '';
+            document.getElementById('step3-message').innerHTML = '';
+            showStep('step1');
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Check API health on load
+        window.addEventListener('load', async () => {
+            try {
+                const response = await fetch(`${API_BASE}/health`);
+                if (!response.ok) {
+                    showMessage('step1-message', 'Warning: API health check failed. Make sure the server is running.', 'error');
+                }
+            } catch (error) {
+                showMessage('step1-message', 'Warning: Cannot connect to API. Make sure the server is running on ' + API_BASE, 'error');
+            }
+        });
+    </script>
+</body>
+</html>
